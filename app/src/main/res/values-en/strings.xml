@@ -14,7 +14,7 @@
     <string name="review_usage">"Every 10 seconds, the app reviews the last 45 seconds and edits only the last 30. Reviews upload about %1$s per hour, excluding live streaming and final review."</string>
     <string name="appearance">"Appearance"</string>
     <string name="blur">"Frosted glass"</string>
-    <string name="blur_hint">"Blur content behind the navigation bar, reader controls and recording menu."</string>
+    <string name="blur_hint">"Blur content behind the navigation bar, recording controls, reader controls and menus."</string>
     <string name="new_recording">"New recording"</string>
     <string name="start">"Start recording"</string>
     <string name="setup_key">"Set up API key"</string>

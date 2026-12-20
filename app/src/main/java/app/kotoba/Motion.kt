@@ -201,7 +201,11 @@ private val ReturnCurve=CubicBezierEasing(.32f,0f,.24f,1f)
                 translationY=if(mic) frame.center.y-size.center.y
                     else frame.top-(1f-scaleY)*size.height/2
             }
-        }.background(Paper).safeDrawingPadding()) { content() }
+        }.background(Paper)
+            // Both transcript lists draw to the bottom edge. Each page protects
+            // its own controls and reserves space after the last caption.
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))
+        ) { content() }
         // Keep touches on the animating surface out of controls that are still moving.
         val moving by remember { derivedStateOf { progress.value<1f } }
         if(moving || closing) Box(Modifier.matchParentSize().clearAndSetSemantics {}

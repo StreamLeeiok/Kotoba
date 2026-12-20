@@ -149,7 +149,13 @@ private fun dualColumns(width: Dp, size: Int) = width >= maxOf(700.dp, (104 + si
     }
 }
 
-@Composable fun LivePage(app:App,live:Live,stop:()->Unit) {
+private fun Modifier.transcriptBar(glass: HazeState?, wide: Boolean, gutter: Dp, inset: Dp) =
+    fillMaxWidth().padding(horizontal = gutter, vertical = 7.dp)
+        .frost(glass, Glass.Bar, RoundedCornerShape(if (wide) 22.dp else 18.dp))
+        .pointerInput(Unit) {} // Blank parts of the bar must not select captions beneath it.
+        .padding(horizontal = inset)
+
+@Composable fun LivePage(app:App,live:Live,blur:Boolean,stop:()->Unit) {
     val s=LocalStrings.current
     val complete by remember { app.dao.watch(live.id,false) }.collectAsStateWithLifecycle(emptyList())
     val gaps by remember { app.dao.gaps(live.id) }.collectAsStateWithLifecycle(0)
@@ -166,40 +172,60 @@ private fun dualColumns(width: Dp, size: Int) = width >= maxOf(700.dp, (104 + si
     LaunchedEffect(follow,rows.lastOrNull(),size,selection.active) {
         if(!selection.active && follow && rows.isNotEmpty()) list.scrollToItem(rows.lastIndex)
     }
+    val glass = rememberGlass(blur)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide=maxWidth>=620.dp
-        Column(Modifier.fillMaxSize().padding(horizontal=if(wide) 34.dp else 12.dp)) {
-            if(selection.active) SelectionToolbar(selection,live.languages,true,Modifier.padding(vertical=9.dp))
-            else Row(Modifier.padding(vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(s(R.string.live),fontFamily=Mincho,fontWeight=FontWeight.Bold,fontSize=if(wide) 25.sp else if(s.language==UiLanguage.Japanese) 15.sp else 18.sp)
-                    Text(s.direction(live.languages),fontSize=13.sp,color=Muted,maxLines=2,overflow=TextOverflow.Ellipsis)
+        Scaffold(
+            containerColor = Color.Transparent, contentWindowInsets = WindowInsets(0,0,0,0),
+            bottomBar = {
+                val showJump = !follow && !selection.active
+                val jump: @Composable () -> Unit = {
+                    FilledTonalButton(onClick={follow=true}) { Text(s(R.string.jump_live)) }
                 }
-                if(this@BoxWithConstraints.maxWidth>=740.dp) Text(if(live.reviewing) s(R.string.reviewing) else s(R.string.review_interval),
-                    fontSize=13.sp,color=Muted)
-                TextButton(onClick={size=(size-2).coerceAtLeast(16)},enabled=size>16) { Text("A−") }
-                TextButton(onClick={size=(size+2).coerceAtMost(36)},enabled=size<36) { Text("A+",fontSize=18.sp) }
+                Column(
+                    Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+                        .transcriptBar(glass,wide,if(wide) 16.dp else 6.dp,if(wide) 14.dp else 4.dp)
+                        .testTag("live-controls").padding(vertical=6.dp),
+                    horizontalAlignment=Alignment.CenterHorizontally
+                ) {
+                    if(showJump && !wide) jump()
+                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                        Box(Modifier.size(10.dp).background(Color(0xFFC34231),CircleShape))
+                        Spacer(Modifier.width(10.dp))
+                        Text(clock(live.time),fontSize=if(wide) 19.sp else 14.sp,color=Sepia)
+                        if(wide && (!showJump || this@BoxWithConstraints.maxWidth>=800.dp)) Row(Modifier.width(120.dp).padding(horizontal=15.dp),verticalAlignment=Alignment.CenterVertically) {
+                            repeat(17){ k-> Box(Modifier.padding(horizontal=1.dp).width(3.dp)
+                                .height((4+live.volume*28*(.3f+(k*7%10)*.07f)).dp).background(Sepia,RoundedCornerShape(2.dp))) }
+                        }
+                        Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
+                            Text(s.status(live.status),color=Muted,fontSize=13.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                            if(gaps>0) Text(s.count(R.plurals.gap_count,gaps),fontSize=12.sp,color=Sepia)
+                        }
+                        if(showJump && wide) {
+                            jump()
+                            Spacer(Modifier.width(10.dp))
+                        }
+                        Button(onClick=stop,enabled=!live.stopping,shape=actionShape) { Text(if(wide) s(R.string.stop_recording) else s(R.string.stop)) }
+                    }
+                }
             }
-            HorizontalDivider(color=Muted)
-            Captions(rows,selection,live.languages,list,Modifier.weight(1f).fillMaxWidth(),size,if(follow) rows.lastIndex else -1,
-                true,live.time) {follow=false}
-            if(!follow && !selection.active) FilledTonalButton(onClick={follow=true},modifier=Modifier.align(Alignment.CenterHorizontally)) {
-                Text(s(R.string.jump_live))
-            }
-            HorizontalDivider(color=Rule)
-            Row(Modifier.padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically) {
-                Box(Modifier.size(10.dp).background(Color(0xFFC34231),CircleShape))
-                Spacer(Modifier.width(10.dp))
-                Text(clock(live.time),fontSize=if(wide) 19.sp else 14.sp,color=Sepia)
-                if(wide) Row(Modifier.width(120.dp).padding(horizontal=15.dp),verticalAlignment=Alignment.CenterVertically) {
-                    repeat(17){ k-> Box(Modifier.padding(horizontal=1.dp).width(3.dp)
-                        .height((4+live.volume*28*(.3f+(k*7%10)*.07f)).dp).background(Sepia,RoundedCornerShape(2.dp))) }
+        ) { clearance ->
+            Column(Modifier.fillMaxSize().padding(horizontal=if(wide) 34.dp else 12.dp)) {
+                if(selection.active) SelectionToolbar(selection,live.languages,true,Modifier.padding(vertical=9.dp))
+                else Row(Modifier.padding(vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(s(R.string.live),fontFamily=Mincho,fontWeight=FontWeight.Bold,fontSize=if(wide) 25.sp else if(s.language==UiLanguage.Japanese) 15.sp else 18.sp)
+                        Text(s.direction(live.languages),fontSize=13.sp,color=Muted,maxLines=2,overflow=TextOverflow.Ellipsis)
+                    }
+                    if(this@BoxWithConstraints.maxWidth>=740.dp) Text(if(live.reviewing) s(R.string.reviewing) else s(R.string.review_interval),
+                        fontSize=13.sp,color=Muted)
+                    TextButton(onClick={size=(size-2).coerceAtLeast(16)},enabled=size>16) { Text("A−") }
+                    TextButton(onClick={size=(size+2).coerceAtMost(36)},enabled=size<36) { Text("A+",fontSize=18.sp) }
                 }
-                Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
-                    Text(s.status(live.status),color=Muted,fontSize=13.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
-                    if(gaps>0) Text(s.count(R.plurals.gap_count,gaps),fontSize=12.sp,color=Sepia)
-                }
-                Button(onClick=stop,enabled=!live.stopping,shape=actionShape) { Text(if(wide) s(R.string.stop_recording) else s(R.string.stop)) }
+                HorizontalDivider(color=Muted)
+                Captions(rows,selection,live.languages,list,
+                    Modifier.weight(1f).fillMaxWidth().testTag("live-captions").glassSource(glass).background(Paper),
+                    size,if(follow) rows.lastIndex else -1,true,live.time,padding=clearance) {follow=false}
             }
         }
     }
@@ -305,10 +331,7 @@ private fun VersionSwitch(
         val inset = if (wide) 14.dp else 4.dp
         val columns = dualColumns(maxWidth - (gutter + inset) * 2, fontSize)
         val compact = maxWidth < 400.dp
-        val bar = Modifier.fillMaxWidth().padding(horizontal = gutter, vertical = 7.dp)
-            .frost(glass, Glass.Bar, RoundedCornerShape(if (wide) 22.dp else 18.dp))
-            .pointerInput(Unit) {} // Blank parts of the glass must not seek to a caption below.
-            .padding(horizontal = inset)
+        val bar = Modifier.transcriptBar(glass,wide,gutter,inset)
         val picker: @Composable () -> Unit = {
             VersionSwitch(glass, viewFinal, note.stage == "done", compact) {
                 final = it
@@ -362,7 +385,8 @@ private fun VersionSwitch(
                 }
             },
             bottomBar = {
-                Box(bar.testTag("reader-player")) {
+                Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+                    .then(bar).testTag("reader-player")) {
                     Row(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
                         FilledIconButton(onClick={
                             if(player.isPlaying) player.pause() else {

@@ -4,7 +4,7 @@
 
 ## Singapore · International
 
-These are the model IDs requested by Kotoba v0.1.22. Verify access and pricing in your own [Model Studio console](https://modelstudio.console.alibabacloud.com/). Availability and billing depend on the account. The app does not supply credits.
+These are the model IDs requested by Kotoba v0.1.23. Verify access and pricing in your own [Model Studio console](https://modelstudio.console.alibabacloud.com/). Availability and billing depend on the account. The app does not supply credits.
 
 | Task · 用途 · 用途 | Model ID |
 | --- | --- |

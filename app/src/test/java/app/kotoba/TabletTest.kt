@@ -117,6 +117,47 @@ class TabletTest {
         ui.waitUntil(12000) { ui.onAllNodesWithText("会议在下周五。").fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText("会议在下周").assertDoesNotExist()
     }
+    private fun checkTranscriptInsets(listTag:String, controlsTag:String, bottom:Int) {
+        val screen=ui.onRoot().fetchSemanticsNode().boundsInRoot
+        val captions=ui.onNodeWithTag(listTag).fetchSemanticsNode().boundsInRoot
+        val controls=ui.onNodeWithTag(controlsTag).fetchSemanticsNode().boundsInRoot
+        Assert.assertEquals(screen.bottom,captions.bottom,1f)
+        Assert.assertEquals(bottom+7f,screen.bottom-controls.bottom,1f)
+    }
+    @Test fun liveCaptionsUseGestureAreaButRecordingControlsStaySafe() {
+        val app=ui.activity.application as App
+        awaitText("新录音")
+        bars(18)
+        runBlocking {
+            app.dao.add(Note("live-insets","会議",10,"demo",128000,"done"))
+            repeat(32) { i ->
+                app.dao.put(Caption("live-insets",4000L*i,4000L*i+3900,"工程 $i","步骤 $i"))
+            }
+        }
+        app.current.value=Live("live-insets",128000,"实时转写")
+        awaitText("工程 31")
+        checkTranscriptInsets("live-captions","live-controls",18)
+        val stop=ui.onNodeWithText("结束录音")
+        val bottom=stop.fetchSemanticsNode().boundsInRoot.bottom
+        bars(62)
+        checkTranscriptInsets("live-captions","live-controls",62)
+        Assert.assertEquals(44f,bottom-stop.fetchSemanticsNode().boundsInRoot.bottom,1f)
+        val list=ui.onNode(hasScrollToIndexAction() and hasAnyAncestor(hasTestTag("live-captions")))
+        list.performScrollToIndex(12)
+        tap("工程 12")
+        val jump=ui.onNodeWithText("回到实时 ↓").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val controls=ui.onNodeWithTag("live-controls").fetchSemanticsNode().boundsInRoot
+        Assert.assertTrue(jump.top>=controls.top && jump.bottom<=controls.bottom)
+        capture("live-behind-controls")
+        tap("回到实时 ↓")
+        awaitText("工程 31")
+        ui.onNodeWithText("回到实时 ↓").assertDoesNotExist()
+        val last=ui.onNodeWithText("工程 31",useUnmergedTree=true).fetchSemanticsNode().boundsInRoot
+        Assert.assertTrue(last.bottom<=ui.onNodeWithTag("live-controls").fetchSemanticsNode().boundsInRoot.top)
+        bars(0,48)
+        checkTranscriptInsets("live-captions","live-controls",0)
+        Assert.assertTrue(stop.fetchSemanticsNode().boundsInRoot.right<=ui.onRoot().fetchSemanticsNode().boundsInRoot.right-48)
+    }
     @Test
     @Config(sdk=[34],qualifiers="w711dp-h1138dp-port-mdpi")
     fun pad5PortraitUsesVerticalLayout() {
@@ -137,6 +178,7 @@ class TabletTest {
         val zh=ui.onNodeWithText("下午开会。",useUnmergedTree=true).fetchSemanticsNode().boundsInRoot
         Assert.assertTrue(ja.bottom<=zh.top)
         ui.onNodeWithText("结束录音").assertIsDisplayed()
+        checkTranscriptInsets("live-captions","live-controls",36)
         capture("pad-live-portrait")
     }
     @Test
@@ -206,6 +248,7 @@ class TabletTest {
     fun readerScrollsBehindBothBarsWithClearEndpoints() {
         val app=ui.activity.application as App
         awaitText("新录音")
+        bars(42)
         val note=Note("glass","手仕事の記録",1700000000000,"local",128000,"done")
         runBlocking {
             app.dao.add(note)
@@ -220,6 +263,7 @@ class TabletTest {
         val header=bounds("reader-header")
         val player=bounds("reader-player")
         val scroll=bounds("reader-captions")
+        checkTranscriptInsets("reader-captions","reader-player",42)
         Assert.assertTrue(scroll.top<header.top && scroll.bottom>player.bottom)
         Assert.assertTrue(row(0).top>=header.bottom)
         ui.onNodeWithText("精校版").assertIsSelected()

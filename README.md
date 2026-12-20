@@ -4,37 +4,50 @@
 
 ![Kotoba · 言笺](docs/assets/banner.png)
 
-# Bilingual captions for Android tablets
+# Real-time transcription and translation for Android tablets
 
-Follow a lecture or meeting in two languages. Kotoba transcribes the microphone as you listen, translates each passage and keeps the audio linked to the text. Tap a line later to hear exactly where it came from.
+Kotoba turns speech from your microphone into a **live transcript and translation**. Both update as the speaker talks, even mid-sentence. When Kotoba corrects a word, it updates the translation too.
 
-**[Download v0.1.22 pre-release](https://github.com/StreamLeeiok/Kotoba/releases/tag/v0.1.22)** · [Build from source](#build-from-source) · [MIT](LICENSE) · [Android checks](https://github.com/StreamLeeiok/Kotoba/actions/workflows/android.yml)
+**[Download v0.1.23 pre-release](https://github.com/StreamLeeiok/Kotoba/releases/tag/v0.1.23)** · [Build from source](#build-from-source) · [Android checks](https://github.com/StreamLeeiok/Kotoba/actions/workflows/android.yml) · [MIT](LICENSE)
 
-![A Japanese workshop talk with English translation, timestamps and a playback bar](docs/assets/en/reader.png)
+![Japanese speech transcribed and translated into English in real time](docs/assets/en/live.png)
 
-| Choose a recording | Follow live captions |
-| :---: | :---: |
-| [![Kotoba home](docs/assets/en/home.png)](docs/assets/en/home.png) | [![Live Japanese and English captions](docs/assets/en/live.png)](docs/assets/en/live.png) |
+*In this example, Kotoba first hears “east gate.” At 00:30 it corrects the transcript to 南口 and updates the translation to “south gate.” Both changes are highlighted.*
 
-*Screenshots use a fictional workshop transcript. Wide windows show two columns. In narrower windows each translation sits below its original.*
+## During a meeting or lecture
+
+- **Choose the languages.** Use automatic detection or select up to four input languages from 24 options. For a meeting in Japanese and English, select both and choose a single translation target. The app offers 31 target languages and writing variants.
+- **See corrections as they happen.** Every 10 seconds, Kotoba can review up to 45 seconds of audio for context. Only the last 30 seconds of text can change. The previous translation stays visible until the next one is ready.
+- **Keep recording through a network drop.** The microphone keeps recording locally while the service is running. Live recognition resumes on reconnection and Kotoba fills gaps from the saved audio.
+
+**New in v0.1.23** · Captions scroll behind the floating controls and into the system navigation area. Scroll up to check an earlier sentence, then tap **Back to live** in the recording bar. The newest line remains fully visible above the controls.
+
+<details>
+<summary>See the portrait layout and Back to live button</summary>
+
+<img src="docs/assets/en/portrait.png" width="355" alt="Stacked Japanese and English lines with Back to live beside Stop recording">
+
+</details>
 
 ## First recording
 
-1. Use an Android 8.0+ device with a microphone. Kotoba was developed on a Xiaomi Pad 5. Install the signed APK in the [release assets](https://github.com/StreamLeeiok/Kotoba/releases/tag/v0.1.22). The launcher label is **言笺**.
+1. Use an Android 8.0+ device with a microphone. Kotoba was developed on a Xiaomi Pad 5. Install the signed APK in the [release assets](https://github.com/StreamLeeiok/Kotoba/releases/tag/v0.1.23). The launcher label is **言笺**.
 2. The first launch is in Simplified Chinese. Select **设置 → 界面语言 → English**. On Home, tap **Set up API key** and enter your own [Alibaba Cloud Model Studio](https://modelstudio.console.alibabacloud.com/) key for **Singapore · International**. Leave the workspace ID blank for the shared endpoint.
 3. Tap **Test connection**, then save. This tests the fast translation model only. Make sure your account can also access the [speech and review models](docs/models.md).
-4. Tap the language pair on Home. Japanese → Simplified Chinese is the default. Choose automatic detection or up to four spoken languages, then one translation language. Kotoba remembers the selection.
+4. Tap the language pair on Home. Japanese → Simplified Chinese is the default. Choose the languages you need. Kotoba remembers your selection.
 5. Start a short recording with permission from everyone involved. Grant microphone access. When you stop, choose a folder or keep the default location.
 
 > **Before installing over a development build**
 >
 > Android requires a matching signing certificate for updates. Export your recordings and text before uninstalling a differently signed build. Uninstalling clears local data.
 
-## What happens to a sentence?
+## After recording
 
-- **As you speak** the first translation stays on screen while a revision is in progress.
-- **Every 10 seconds** Kotoba can check up to 45 seconds of audio for context. It only edits the last 30 seconds of captions. Changed words briefly light up and the translation follows.
-- **After you stop** a second pass reviews the recording in segments. Open **Reviewed** or **Live** at the same playback position. If the network drops during capture, audio continues locally and missing passages can be filled in after reconnection.
+Kotoba reviews the audio in segments and keeps both **Live** and **Reviewed** transcripts. Tap a sentence to replay it. Switch versions without losing your playback position.
+
+| Home and recent recordings | Reviewed transcript and playback |
+| :---: | :---: |
+| [![Home](docs/assets/en/home.png)](docs/assets/en/home.png) | [![Reviewed transcript](docs/assets/en/reader.png)](docs/assets/en/reader.png) |
 
 Long-press to select several passages and copy either language or both. Open **⋮ → Export** for M4A audio or TXT, Markdown, PDF and SRT text. **⋮ → Summary** is optional and runs only after confirmation.
 

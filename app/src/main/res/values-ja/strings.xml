@@ -14,7 +14,7 @@
     <string name="review_usage">"10 秒ごとに直近 45 秒を確認し、最後の 30 秒だけを修正します。1 時間の通信量は約 %1$s です。ライブ送信と最終校正は含みません。"</string>
     <string name="appearance">"外観"</string>
     <string name="blur">"すりガラス効果"</string>
-    <string name="blur_hint">"下部ナビゲーション、閲覧画面の操作バー、バージョン切替、メニューの背景をぼかします。"</string>
+    <string name="blur_hint">"下部ナビゲーション、録音と閲覧の操作バー、バージョン切替、メニューの背景をぼかします。"</string>
     <string name="new_recording">"新規録音"</string>
     <string name="start">"録音を開始"</string>
     <string name="setup_key">"API キーを設定"</string>

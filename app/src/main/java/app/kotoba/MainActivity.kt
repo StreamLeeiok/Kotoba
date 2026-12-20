@@ -180,7 +180,7 @@ class MainActivity:ComponentActivity() {
                 }
                 if(active) key(live.id) {
                     ExpandingPage(MIC_SOURCE,enterFromSource=true) {
-                        LivePage(app,live) { stopping=true }
+                        LivePage(app,live,blur) { stopping=true }
                     }
                 } else if(selected!=null) key(selected.id) {
                     val leaving=closing==selected.id

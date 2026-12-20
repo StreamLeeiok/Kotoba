@@ -14,7 +14,7 @@
     <string name="review_usage">"每 10 秒复核最近 45 秒，只修订最近 30 秒。连续录音一小时预计上传约 %1$s，不含实时流和精校。"</string>
     <string name="appearance">"外观"</string>
     <string name="blur">"毛玻璃效果"</string>
-    <string name="blur_hint">"模糊底部导航、阅读页工具栏、版本切换和菜单背后的内容。"</string>
+    <string name="blur_hint">"模糊底部导航、录音控制栏、阅读页工具栏、版本切换和菜单背后的内容。"</string>
     <string name="new_recording">"新录音"</string>
     <string name="start">"开始录音"</string>
     <string name="setup_key">"配置 API Key"</string>
