@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="216" viewBox="0 0 108 108">
+<title>Kotoba</title>
+    <path d="M25,3H83Q105,3 105,25V83Q105,105 83,105H25Q3,105 3,83V25Q3,3 25,3" fill="#884028"/>
+    <path d="M22,36Q39,33 51,41V81Q36,74 22,77ZM57,41Q69,33 86,36V77Q72,74 57,81Z" fill="#FFF2D4"/>
+    <path d="M46,27a8,8 0,1 1,16 0a8,8 0,1 1,-16 0" fill="#F7BD64"/>
+    <path d="M29,56v5M35,49v18M41,53v11M66,52l13,-2M66,60l13,-2M66,68l9,-2" fill="none" stroke="#97452A" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,16 @@
+<resources>
+    <color name="paper">#FCF7ED</color>
+    <color name="ink">#884028</color>
+    <style name="LaunchTheme" parent="@style/AppTheme">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+    <string name="app_name" translatable="false">言笺</string>
+    <style name="BaseTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">#8F4027</item>
+    </style>
+    <style name="AppTheme" parent="@style/BaseTheme"/>
+</resources>
